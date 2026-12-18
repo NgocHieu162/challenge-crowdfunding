@@ -14,7 +14,6 @@ contract CrowdFund {
     error TooEarly(uint256 deadline, uint256 currentTimestamp);
     error AlreadyCompleted();
 
-
     //////////////////////
     /// State Variables //
     //////////////////////
@@ -26,8 +25,6 @@ contract CrowdFund {
     uint256 public deadline = block.timestamp + 2 hours;
     uint256 public constant threshold = 1 ether;
 
-
-
     ////////////////
     /// Events /////
     ////////////////
@@ -36,14 +33,13 @@ contract CrowdFund {
 
     event Contribution(address, uint256);
 
-
     ///////////////////
     /// Modifiers /////
     ///////////////////
 
     modifier notCompleted() {
         if (fundingRecipient.completed()) revert AlreadyCompleted();
-	    _;
+        _;
     }
 
     ///////////////////
@@ -58,7 +54,7 @@ contract CrowdFund {
     /// Functions /////
     ///////////////////
 
-    function contribute() public payable notCompleted { 
+    function contribute() public payable notCompleted {
         balances[msg.sender] += msg.value;
         emit Contribution(msg.sender, msg.value);
     }
@@ -67,23 +63,23 @@ contract CrowdFund {
         if (!openToWithdraw) revert NotOpenToWithdraw();
 
         uint256 balance = balances[msg.sender];
-	    balances[msg.sender] = 0;
+        balances[msg.sender] = 0;
 
-        (bool success,) = msg.sender.call{value: balance}("");
-	    if (!success) revert WithdrawTransferFailed(msg.sender, balance);
+        (bool success,) = msg.sender.call{ value: balance }("");
+        if (!success) revert WithdrawTransferFailed(msg.sender, balance);
     }
 
-    function execute() public notCompleted { 
+    function execute() public notCompleted {
         if (block.timestamp <= deadline) revert TooEarly(deadline, block.timestamp);
 
         if (address(this).balance >= threshold) {
-            fundingRecipient.complete{value: address(this).balance}();
+            fundingRecipient.complete{ value: address(this).balance }();
         } else {
             openToWithdraw = true;
         }
     }
 
-    receive() external payable { 
+    receive() external payable {
         contribute();
     }
 
